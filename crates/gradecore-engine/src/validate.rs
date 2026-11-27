@@ -45,7 +45,7 @@ struct WalkCtx<'a> {
     errors: Vec<ValidationError>,
 }
 
-impl<'a> WalkCtx<'a> {
+impl WalkCtx<'_> {
     fn visit_node(&mut self, node: &FormulaNode, depth: usize) {
         self.node_count += 1;
         if depth > self.max_depth {
@@ -327,12 +327,12 @@ pub fn validate_schema(schema: CourseSchema) -> Result<ValidatedSchema, Vec<Vali
                 reason: "must be 1..=64 ASCII alphanumeric, '_' or '-' chars".to_owned(),
             });
         }
-        if !eval_ids.insert(def.id.clone()) {
+        if eval_ids.insert(def.id.clone()) {
+            eval_map.insert(def.id.clone(), idx);
+        } else {
             errors.push(ValidationError::DuplicateEvalId {
                 eval_id: def.id.clone(),
             });
-        } else {
-            eval_map.insert(def.id.clone(), idx);
         }
     }
 

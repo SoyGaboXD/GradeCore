@@ -132,7 +132,7 @@ fn checked_div(a: Decimal, b: Decimal, nid: &NodeId) -> Result<Decimal, EvalErro
     })
 }
 
-impl<'a> Evaluator<'a> {
+impl Evaluator<'_> {
     fn resolve_leaf(&self, status: &GradeStatus) -> (Option<Decimal>, &'static str) {
         let scale = &self.validated.schema().scale;
         match status {

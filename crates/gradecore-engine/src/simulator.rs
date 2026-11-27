@@ -345,7 +345,6 @@ pub fn analyze_monotonicity(
         FormulaNode::Conditional { .. } => MonotonicityClass::PotentiallyNonMonotonic,
 
         FormulaNode::BinaryOp { op, lhs, rhs, .. } => {
-            let l_dep = node_depends_on_any(lhs, pending_vars);
             let r_dep = node_depends_on_any(rhs, pending_vars);
             let l_mono = analyze_monotonicity(lhs, pending_vars)
                 == MonotonicityClass::MonotonicNonDecreasing;
@@ -499,9 +498,6 @@ fn collect_referenced_evals(node: &FormulaNode, out: &mut BTreeSet<EvalId>) {
 
 /// Computes `(evaluated_pct, pending_pct)` in `[0, 100]` over non-annulled evaluations.
 fn compute_weight_progress(validated: &ValidatedSchema, inputs: &EvalInputs) -> (Decimal, Decimal) {
-    let mut evaluated_w = Decimal::ZERO;
-    let mut pending_w = Decimal::ZERO;
-
     fn accumulate(
         node: &FormulaNode,
         scale_factor: Decimal,
@@ -557,6 +553,8 @@ fn compute_weight_progress(validated: &ValidatedSchema, inputs: &EvalInputs) -> 
         }
     }
 
+    let mut evaluated_w = Decimal::ZERO;
+    let mut pending_w = Decimal::ZERO;
     accumulate(
         &validated.schema().root,
         Decimal::from(100),
@@ -892,7 +890,7 @@ pub fn simulate(
     };
 
     let sensitivity = if query.include_sensitivity {
-        compute_sensitivity(validated, inputs, &pending_vars, current_average)?
+        compute_sensitivity(validated, inputs, &pending_vars, current_average)
     } else {
         Vec::new()
     };
@@ -920,7 +918,7 @@ fn compute_sensitivity(
     inputs: &EvalInputs,
     pending_vars: &[EvalId],
     current_average: Option<Decimal>,
-) -> Result<Vec<EvalSensitivity>, SimError> {
+) -> Vec<EvalSensitivity> {
     let scale = &validated.schema().scale;
     let baseline = current_average
         .unwrap_or_else(|| (scale.min + scale.max) / Decimal::from(2))
@@ -972,7 +970,7 @@ fn compute_sensitivity(
             is_critical_gate: gate_evals.contains(target_id),
         });
     }
-    Ok(results)
+    results
 }
 
 /// Generates feasible future grade combinations when multiple evaluations are pending,
