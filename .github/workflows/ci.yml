@@ -29,8 +29,8 @@ jobs:
           fi
       - name: Run Clippy
         run: |
-          if ! cargo clippy --workspace --all-targets -- -D warnings > /tmp/clippy.log 2>&1; then
-            grep -E "error(\[|:)|warning:|-->" /tmp/clippy.log | head -n 40 | while IFS= read -r line; do echo "::error::$line"; done
+          if ! cargo clippy --workspace --all-targets --message-format=short -- -D warnings > /tmp/clippy.log 2>&1; then
+            grep -E "error:|warning:" /tmp/clippy.log | head -n 40 | while IFS= read -r line; do echo "::error::$line"; done
             cat /tmp/clippy.log
             exit 1
           fi
