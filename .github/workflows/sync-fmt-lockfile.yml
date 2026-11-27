@@ -1,0 +1,41 @@
+name: Sync Rustfmt & pnpm Lockfile (Helper)
+
+on:
+  push:
+    branches: ["develop"]
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    name: Run cargo fmt & generate pnpm-lock.yaml on Ubuntu
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Format Rust workspace & src-tauri
+        run: |
+          cargo fmt --all
+          (cd src-tauri && cargo fmt --all)
+      - name: Generate pnpm-lock.yaml with pnpm 10
+        run: pnpm install --lockfile-only
+      - name: Commit formatted files and lockfile if changed
+        run: |
+          git config user.name "SoyGabo"
+          git config user.email "133823992+SoyGaboXD@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(ci): format Rust workspace with rustfmt and generate pnpm-lock.yaml"
+            git push origin HEAD:develop
+          fi

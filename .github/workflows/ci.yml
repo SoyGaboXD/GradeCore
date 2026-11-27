@@ -21,11 +21,27 @@ jobs:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
       - name: Check formatting
-        run: cargo fmt --all -- --check
+        run: |
+          if ! cargo fmt --all -- --check > /tmp/fmt.log 2>&1; then
+            head -n 30 /tmp/fmt.log | while IFS= read -r line; do echo "::error::$line"; done
+            cat /tmp/fmt.log
+            exit 1
+          fi
       - name: Run Clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: |
+          if ! cargo clippy --workspace --all-targets -- -D warnings > /tmp/clippy.log 2>&1; then
+            grep -E "error(\[|:)|warning:|-->" /tmp/clippy.log | head -n 40 | while IFS= read -r line; do echo "::error::$line"; done
+            cat /tmp/clippy.log
+            exit 1
+          fi
       - name: Run workspace unit & property tests
-        run: cargo test --workspace
+        run: |
+          if ! cargo test --workspace > /tmp/test.log 2>&1; then
+            tail -n 50 /tmp/test.log | while IFS= read -r line; do echo "::error::$line"; done
+            cat /tmp/test.log
+            exit 1
+          fi
+          cat /tmp/test.log
 
   license-audit:
     name: Open-Source License Audit
@@ -48,7 +64,22 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - run: pnpm install
-      - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm build
+      - name: Install dependencies (frozen lockfile)
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: |
+          if ! pnpm typecheck > /tmp/tsc.log 2>&1; then
+            head -n 40 /tmp/tsc.log | while IFS= read -r line; do echo "::error::$line"; done
+            cat /tmp/tsc.log
+            exit 1
+          fi
+      - name: Run Vitest
+        run: |
+          if ! pnpm test > /tmp/vitest.log 2>&1; then
+            tail -n 40 /tmp/vitest.log | while IFS= read -r line; do echo "::error::$line"; done
+            cat /tmp/vitest.log
+            exit 1
+          fi
+          cat /tmp/vitest.log
+      - name: Build production bundle
+        run: pnpm build
