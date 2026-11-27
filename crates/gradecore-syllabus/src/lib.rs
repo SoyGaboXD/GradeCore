@@ -83,7 +83,7 @@ impl PdfExtractor for PdfOxideExtractor {
         let start = Instant::now();
         let timeout = Duration::from_millis(limits.timeout_ms);
 
-        let mut doc = pdf_oxide::PdfDocument::from_bytes(bytes.to_vec())
+        let doc = pdf_oxide::PdfDocument::from_bytes(bytes.to_vec())
             .map_err(|e| SyllabusError::PdfExtraction(e.to_string()))?;
 
         let page_count = doc
@@ -478,7 +478,7 @@ fn looks_like_formula(line: &str) -> bool {
 }
 
 fn normalize_formula_line(line: &str) -> String {
-    let s = line.replace('×', "*").replace('·', "*").replace(',', ".");
+    let s = line.replace(['×', '·'], "*").replace(',', ".");
     let rhs = if let Some((_, r)) = s.split_once('=') {
         format!("PF = {}", r.trim())
     } else {
@@ -632,7 +632,6 @@ fn collect_ast_eval_ids(node: &FormulaNode, out: &mut BTreeSet<String>) {
 }
 
 fn extract_linear_weights_from_ast(node: &FormulaNode) -> BTreeMap<String, Decimal> {
-    let mut weights = BTreeMap::new();
     fn walk(node: &FormulaNode, scale: Decimal, out: &mut BTreeMap<String, Decimal>) {
         match node {
             FormulaNode::BinaryOp {
@@ -663,6 +662,7 @@ fn extract_linear_weights_from_ast(node: &FormulaNode) -> BTreeMap<String, Decim
             _ => {}
         }
     }
+    let mut weights = BTreeMap::new();
     walk(node, Decimal::ONE, &mut weights);
     weights
 }
@@ -702,7 +702,7 @@ PF = 0.25 * EC1 + 0.25 * EC2 + 0.25 * EP + 0.25 * EF
         assert_eq!(draft.course_code.as_deref(), Some("650012"));
         assert_eq!(draft.credits, Some(Decimal::from(4)));
         assert_eq!(draft.evaluations.len(), 4);
-        assert!(draft.conflicts.is_empty());
+        assert_eq!(draft.conflicts, Vec::new());
     }
 
     #[test]
@@ -733,6 +733,6 @@ PF = 0.25 * EC1 + 0.25 * EC2 + 0.25 * EP + 0.25 * EF
         )
         .expect("manual");
         assert_eq!(draft.evaluations.len(), 3);
-        assert!(draft.conflicts.is_empty());
+        assert_eq!(draft.conflicts, Vec::new());
     }
 }
