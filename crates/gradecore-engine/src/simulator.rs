@@ -344,7 +344,7 @@ pub fn analyze_monotonicity(
 
         FormulaNode::Conditional { .. } => MonotonicityClass::PotentiallyNonMonotonic,
 
-        FormulaNode::BinaryOp { op, lhs, rhs } => {
+        FormulaNode::BinaryOp { op, lhs, rhs, .. } => {
             let l_dep = node_depends_on_any(lhs, pending_vars);
             let r_dep = node_depends_on_any(rhs, pending_vars);
             let l_mono = analyze_monotonicity(lhs, pending_vars)
