@@ -10,7 +10,7 @@ use gradecore_engine::{
 };
 use proptest::prelude::*;
 use rust_decimal::Decimal;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 use std::str::FromStr;
 
 fn dec(s: &str) -> Decimal {
