@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0.0",
+  "profile_version": "1.0.0-rge2026",
+  "id": "pe-ulima",
+  "institution": {
+    "name": "Universidad de Lima",
+    "short_name": "ULima",
+    "country_code": "PE",
+    "locale": "es-PE",
+    "website": "https://www.ulima.edu.pe",
+    "academic_authority": "Dirección Universitaria de Servicios Académicos y Registro (DUSAR)"
+  },
+  "effective_from": "2026-04-06",
+  "verified_at": "2026-11-27T17:21:00Z",
+  "official_sources": [
+    {
+      "id": "ulima-rge-2026",
+      "title": "Reglamento General de Estudios (Abril de 2026)",
+      "authority": "Consejo Directivo — Universidad de Lima",
+      "resolution_or_law": "R.R. N.° 166/2026 de 18-03-2026",
+      "effective_date": "2026-04-06",
+      "url": "https://www.ulima.edu.pe/sites/default/files/section_web/files/reglamento_general_de_estudios_cd_18_marzo_2026_vigente_06-abril-2026.pdf",
+      "access_level": "public"
+    },
+    {
+      "id": "pe-ley-30220",
+      "title": "Ley Universitaria N.° 30220",
+      "authority": "Congreso de la República del Perú / MINEDU",
+      "resolution_or_law": "Ley N.° 30220",
+      "effective_date": "2014-07-10",
+      "url": "https://www.gob.pe/minedu",
+      "access_level": "public"
+    }
+  ],
+  "grading_scale": {
+    "min": "0",
+    "max": "20",
+    "passing_grade": "11",
+    "step": "0.01",
+    "verification_status": "verified",
+    "source_article": "RGE 2026, Art. 45"
+  },
+  "rounding_policy": {
+    "mode": "half_up",
+    "course_final_decimals": 0,
+    "intermediate_decimals": null,
+    "gpa_decimals": 2,
+    "final_verification_status": "verified",
+    "intermediate_verification_status": "unverified",
+    "gpa_verification_status": "unverified",
+    "source_article": "RGE 2026, Art. 45"
+  },
+  "credit_system": {
+    "theory_hours_per_credit": 16,
+    "practice_hours_per_credit": 32,
+    "lecture_hour_minutes": 50,
+    "regular_min_credits": 12,
+    "regular_max_credits": 23,
+    "regular_overload_max_credits": 27,
+    "summer_max_credits": 11,
+    "third_attempt_regular_max_credits": 15,
+    "third_attempt_summer_max_credits": 8,
+    "verification_status": "verified",
+    "source_article": "RGE 2026, Art. 3, 10, 18, 24"
+  },
+  "academic_standing": {
+    "max_failed_attempts_career": 3,
+    "max_failed_attempts_common_course": 3,
+    "max_regular_terms_to_complete": 20,
+    "attendance_limit_levels_1_to_5_pct": 25,
+    "attendance_limit_level_6_plus_pct": 35,
+    "ordinary_course_withdrawal_allowed": false,
+    "no_evaluations_grade": "0",
+    "plagiarism_evaluation_grade": "0",
+    "repeat_course_gpa_policy": "unverified",
+    "verification_status": "verified",
+    "source_article": "RGE 2026, Art. 26-31, 41, 50, 51"
+  }
+}

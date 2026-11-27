@@ -1,0 +1,89 @@
+name: Android ARM64 APK Build
+
+on:
+  push:
+    branches: ["main", "develop"]
+  workflow_dispatch:
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-android-arm64:
+    name: Build & Verify Android ARM64 APK (16 KB Aligned)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Setup JDK 17 (Gradle / AGP baseline)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Setup Android SDK & NDK r28
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 36 & NDK r28
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;28.0.13004108"
+          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
+          echo "NDK_HOME=$ANDROID_SDK_ROOT/ndk/28.0.13004108" >> $GITHUB_ENV
+
+      - name: Setup Rust + Android ARM64 target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            . -> target
+            src-tauri -> src-tauri/target
+
+      - name: Install Tauri CLI 2
+        uses: taiki-e/install-action@cargo-tauri
+
+      - name: Build Frontend
+        run: |
+          pnpm install
+          pnpm build
+
+      - name: Initialize Tauri Android Project & Enforce 16 KB Packaging
+        run: |
+          cargo tauri android init --ci
+          if ! grep -q "useLegacyPackaging = false" src-tauri/gen/android/app/build.gradle.kts; then
+            sed -i 's/android {/android {\n    packaging { jniLibs { useLegacyPackaging = false } }/' src-tauri/gen/android/app/build.gradle.kts
+          fi
+
+      - name: Build Android ARM64 APK (Debug — directly installable)
+        run: cargo tauri android build --apk --debug --target aarch64
+
+      - name: Verify 16 KB ELF Page Alignment on libgradecore_lib.so
+        run: |
+          APK=$(find src-tauri/gen/android/app/build/outputs/apk -name "*.apk" | head -n 1)
+          echo "APK_PATH=$APK" >> $GITHUB_ENV
+          ls -lh "$APK"
+          mkdir -p /tmp/apk_check
+          unzip -o "$APK" "lib/arm64-v8a/libgradecore_lib.so" -d /tmp/apk_check
+          READELF="$NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          "$READELF" -l /tmp/apk_check/lib/arm64-v8a/libgradecore_lib.so | grep LOAD
+          "$READELF" -l /tmp/apk_check/lib/arm64-v8a/libgradecore_lib.so | grep LOAD | grep -q "0x4000"
+
+      - name: Upload Installable Android ARM64 APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradecore-alpha-0.5-android-arm64-apk
+          path: ${{ env.APK_PATH }}
+          retention-days: 30

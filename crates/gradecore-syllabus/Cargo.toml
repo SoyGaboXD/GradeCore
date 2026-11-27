@@ -1,0 +1,21 @@
+[package]
+name = "gradecore-syllabus"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "Deterministic offline PDF, plain-text, and manual-formula syllabus parser with provenance citations and conflict detection for GradeCore."
+
+[lints]
+workspace = true
+
+[dependencies]
+gradecore-common = { path = "../gradecore-common" }
+gradecore-engine = { path = "../gradecore-engine" }
+pdf_oxide.workspace = true
+rust_decimal.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true

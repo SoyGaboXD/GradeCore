@@ -1,0 +1,25 @@
+[package]
+name = "gradecore-storage"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "SQLite local-first persistence, versioned migrations, external content-addressed syllabus storage, and backup/export for GradeCore."
+
+[lints]
+workspace = true
+
+[dependencies]
+chrono.workspace = true
+gradecore-academic = { path = "../gradecore-academic" }
+gradecore-common = { path = "../gradecore-common" }
+gradecore-engine = { path = "../gradecore-engine" }
+rusqlite.workspace = true
+rust_decimal.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+uuid.workspace = true

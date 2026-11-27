@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+:root {
+  --md-sys-color-primary: #1d4ed8;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #dbeafe;
+  --md-sys-color-on-primary-container: #1e3a8a;
+  --md-sys-color-surface: #f8fafc;
+  --md-sys-color-surface-container: #ffffff;
+  --md-sys-color-surface-container-high: #f1f5f9;
+  --md-sys-color-on-surface: #0f172a;
+  --md-sys-color-on-surface-variant: #475569;
+  --md-sys-color-outline: #cbd5e1;
+  --gc-status-pass: #15803d;
+  --gc-status-risk: #b45309;
+  --gc-status-fail: #b91c1c;
+}
+
+:root[data-theme="dark"] {
+  --md-sys-color-primary: #93c5fd;
+  --md-sys-color-on-primary: #0f172a;
+  --md-sys-color-primary-container: #1e3a8a;
+  --md-sys-color-on-primary-container: #dbeafe;
+  --md-sys-color-surface: #0b1120;
+  --md-sys-color-surface-container: #111827;
+  --md-sys-color-surface-container-high: #1e293b;
+  --md-sys-color-on-surface: #f1f5f9;
+  --md-sys-color-on-surface-variant: #94a3b8;
+  --md-sys-color-outline: #334155;
+  --gc-status-pass: #4ade80;
+  --gc-status-risk: #fbbf24;
+  --gc-status-fail: #f87171;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font-family: Roboto, system-ui, -apple-system, sans-serif;
+  overscroll-behavior-y: contain;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}

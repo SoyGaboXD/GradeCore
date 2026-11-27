@@ -1,0 +1,42 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/gradecore-common",
+    "crates/gradecore-engine",
+    "crates/gradecore-academic",
+    "crates/gradecore-syllabus",
+    "crates/gradecore-storage",
+]
+exclude = ["src-tauri"]
+
+[workspace.package]
+version = "0.5.0-alpha.1"
+edition = "2021"
+license = "Apache-2.0"
+repository = "https://github.com/SoyGaboXD/GradeCore"
+authors = ["SoyGaboXD and GradeCore Contributors"]
+rust-version = "1.80"
+
+[workspace.dependencies]
+rust_decimal = { version = "1.36", default-features = false, features = ["std", "serde-with-str"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+uuid = { version = "1.11", features = ["v7", "v4", "serde"] }
+proptest = "1.5"
+chrono = { version = "0.4", default-features = false, features = ["clock", "serde"] }
+sha2 = "0.10"
+rusqlite = { version = "0.37", features = ["bundled", "backup", "modern_sqlite"] }
+pdf_oxide = "0.3"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"

@@ -1,0 +1,19 @@
+[package]
+name = "gradecore-common"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "Shared domain types, UUIDv7 identifiers, exact decimal serialization, provenance citations, and error envelopes for GradeCore."
+
+[lints]
+workspace = true
+
+[dependencies]
+rust_decimal.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+uuid.workspace = true

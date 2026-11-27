@@ -1,0 +1,20 @@
+[package]
+name = "gradecore-academic"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "Versioned university academic profiles, ULima RGE 2026 verified rules, and institutional validators for GradeCore."
+
+[lints]
+workspace = true
+
+[dependencies]
+gradecore-common = { path = "../gradecore-common" }
+gradecore-engine = { path = "../gradecore-engine" }
+rust_decimal.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
