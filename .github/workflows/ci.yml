@@ -29,8 +29,8 @@ jobs:
           fi
       - name: Run Clippy
         run: |
-          if ! cargo clippy --workspace --all-targets --message-format=short -- -D warnings > /tmp/clippy.log 2>&1; then
-            tail -n 35 /tmp/clippy.log | while IFS= read -r line; do echo "::error::$line"; done
+          if ! cargo clippy --quiet --workspace --all-targets --message-format=short -- -D warnings > /tmp/clippy.log 2>&1; then
+            head -n 10 /tmp/clippy.log | while IFS= read -r line; do echo "::error::$line"; done
             cat /tmp/clippy.log
             exit 1
           fi

@@ -56,11 +56,6 @@ jobs:
             . -> target
             src-tauri -> src-tauri/target
 
-      - name: Install Tauri CLI 2
-        uses: taiki-e/install-action@v2
-        with:
-          tool: cargo-tauri
-
       - name: Build Frontend
         run: |
           pnpm install --frozen-lockfile
@@ -68,8 +63,8 @@ jobs:
 
       - name: Initialize Tauri Android Project & Enforce 16 KB Packaging
         run: |
-          if ! cargo tauri android init --ci > /tmp/android_init.log 2>&1; then
-            tail -n 40 /tmp/android_init.log | while IFS= read -r line; do echo "::error::$line"; done
+          if ! pnpm dlx @tauri-apps/cli@2 android init --ci > /tmp/android_init.log 2>&1; then
+            tail -n 10 /tmp/android_init.log | while IFS= read -r line; do echo "::error::$line"; done
             cat /tmp/android_init.log
             exit 1
           fi
@@ -79,8 +74,8 @@ jobs:
 
       - name: Build Android ARM64 APK (Debug — directly installable)
         run: |
-          if ! cargo tauri android build --apk --debug --target aarch64 > /tmp/android_build.log 2>&1; then
-            tail -n 60 /tmp/android_build.log | while IFS= read -r line; do echo "::error::$line"; done
+          if ! pnpm dlx @tauri-apps/cli@2 android build --apk --debug --target aarch64 > /tmp/android_build.log 2>&1; then
+            tail -n 10 /tmp/android_build.log | while IFS= read -r line; do echo "::error::$line"; done
             cat /tmp/android_build.log
             exit 1
           fi
