@@ -63,7 +63,8 @@ impl<'a> WalkCtx<'a> {
         }
 
         match node {
-            FormulaNode::EvalRef { id, eval_id } | FormulaNode::OptionalEval { id, eval_id, .. } => {
+            FormulaNode::EvalRef { id, eval_id }
+            | FormulaNode::OptionalEval { id, eval_id, .. } => {
                 if !self.eval_ids.contains(eval_id) {
                     self.errors.push(ValidationError::UnknownEvalId {
                         node_id: id.clone(),
@@ -79,8 +80,9 @@ impl<'a> WalkCtx<'a> {
                 ..
             } => {
                 if items.is_empty() {
-                    self.errors
-                        .push(ValidationError::EmptyItems { node_id: id.clone() });
+                    self.errors.push(ValidationError::EmptyItems {
+                        node_id: id.clone(),
+                    });
                     return;
                 }
                 let mut sum = Decimal::ZERO;
@@ -106,8 +108,9 @@ impl<'a> WalkCtx<'a> {
             }
             FormulaNode::SimpleAverage { id, items, .. } => {
                 if items.is_empty() {
-                    self.errors
-                        .push(ValidationError::EmptyItems { node_id: id.clone() });
+                    self.errors.push(ValidationError::EmptyItems {
+                        node_id: id.clone(),
+                    });
                     return;
                 }
                 for child in items {
@@ -117,7 +120,12 @@ impl<'a> WalkCtx<'a> {
             FormulaNode::Group { child, .. } | FormulaNode::Round { child, .. } => {
                 self.visit_node(child, depth + 1);
             }
-            FormulaNode::Clamp { id, child, min, max } => {
+            FormulaNode::Clamp {
+                id,
+                child,
+                min,
+                max,
+            } => {
                 if min > max {
                     self.errors.push(ValidationError::InvalidClampBounds {
                         node_id: id.clone(),
@@ -135,8 +143,9 @@ impl<'a> WalkCtx<'a> {
                 ..
             } => {
                 if items.is_empty() {
-                    self.errors
-                        .push(ValidationError::EmptyItems { node_id: id.clone() });
+                    self.errors.push(ValidationError::EmptyItems {
+                        node_id: id.clone(),
+                    });
                     return;
                 }
                 let min_rem = (*min_remaining).max(1);
@@ -174,8 +183,9 @@ impl<'a> WalkCtx<'a> {
                     });
                 }
                 if targets.is_empty() {
-                    self.errors
-                        .push(ValidationError::SubstituteEmptyTargets { node_id: id.clone() });
+                    self.errors.push(ValidationError::SubstituteEmptyTargets {
+                        node_id: id.clone(),
+                    });
                 }
                 for target in targets {
                     if target == substitute_eval {
@@ -244,8 +254,9 @@ impl<'a> WalkCtx<'a> {
                 if *op == BinaryOpKind::Div {
                     if let FormulaNode::Constant { value, .. } = rhs.as_ref() {
                         if value.is_zero() {
-                            self.errors
-                                .push(ValidationError::StaticDivisionByZero { node_id: id.clone() });
+                            self.errors.push(ValidationError::StaticDivisionByZero {
+                                node_id: id.clone(),
+                            });
                         }
                     }
                 }

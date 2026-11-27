@@ -147,9 +147,7 @@ pub enum MultiPendingStrategy {
     /// Identical minimum score across all pending evaluations.
     UniformMinimum,
     /// Pins specified evaluations to hypothetical values and solves the single remaining pending evaluation.
-    AnchoredRemaining {
-        pinned: BTreeMap<EvalId, Decimal>,
-    },
+    AnchoredRemaining { pinned: BTreeMap<EvalId, Decimal> },
     /// For each pending evaluation, computes the minimum needed if all others score `scale.max`
     /// and if all others score `current_average` (or midpoint).
     CornerBounds,
@@ -311,8 +309,7 @@ pub fn analyze_monotonicity(
         }
 
         FormulaNode::Adjustment { base, delta, .. } => {
-            if analyze_monotonicity(base, pending_vars)
-                == MonotonicityClass::MonotonicNonDecreasing
+            if analyze_monotonicity(base, pending_vars) == MonotonicityClass::MonotonicNonDecreasing
                 && analyze_monotonicity(delta, pending_vars)
                     == MonotonicityClass::MonotonicNonDecreasing
             {
@@ -649,21 +646,17 @@ pub fn solve_uniform_target(
     };
 
     if monotonicity == MonotonicityClass::MonotonicNonDecreasing {
-        let low_res = match eval_with_uniform_pending(
-            validated,
-            &inputs.grades,
-            &pending_vars,
-            scale.min,
-        ) {
-            Ok(r) => r,
-            Err(EvalError::InsufficientData { .. } | EvalError::ZeroDenominator { .. }) => {
-                return Ok(FeasibilityStatus::Indeterminate {
-                    reason: "Formula yields an undefined denominator or insufficient data."
-                        .to_owned(),
-                });
-            }
-            Err(e) => return Err(SimError::Eval(e)),
-        };
+        let low_res =
+            match eval_with_uniform_pending(validated, &inputs.grades, &pending_vars, scale.min) {
+                Ok(r) => r,
+                Err(EvalError::InsufficientData { .. } | EvalError::ZeroDenominator { .. }) => {
+                    return Ok(FeasibilityStatus::Indeterminate {
+                        reason: "Formula yields an undefined denominator or insufficient data."
+                            .to_owned(),
+                    });
+                }
+                Err(e) => return Err(SimError::Eval(e)),
+            };
 
         if satisfies_target(&low_res, target, require_gates) {
             return Ok(FeasibilityStatus::AlreadyAchieved {
@@ -671,21 +664,17 @@ pub fn solve_uniform_target(
             });
         }
 
-        let high_res = match eval_with_uniform_pending(
-            validated,
-            &inputs.grades,
-            &pending_vars,
-            scale.max,
-        ) {
-            Ok(r) => r,
-            Err(EvalError::InsufficientData { .. } | EvalError::ZeroDenominator { .. }) => {
-                return Ok(FeasibilityStatus::Indeterminate {
-                    reason: "Formula yields an undefined denominator or insufficient data."
-                        .to_owned(),
-                });
-            }
-            Err(e) => return Err(SimError::Eval(e)),
-        };
+        let high_res =
+            match eval_with_uniform_pending(validated, &inputs.grades, &pending_vars, scale.max) {
+                Ok(r) => r,
+                Err(EvalError::InsufficientData { .. } | EvalError::ZeroDenominator { .. }) => {
+                    return Ok(FeasibilityStatus::Indeterminate {
+                        reason: "Formula yields an undefined denominator or insufficient data."
+                            .to_owned(),
+                    });
+                }
+                Err(e) => return Err(SimError::Eval(e)),
+            };
 
         if !satisfies_target(&high_res, target, require_gates) {
             let reason = if !high_res.gate_failures.is_empty() && require_gates {
@@ -847,12 +836,12 @@ pub fn simulate(
     };
 
     let (best_case, worst_case) = if monotonicity == MonotonicityClass::MonotonicNonDecreasing {
-        let best = match evaluate_unchecked(validated, &inputs.grades, EvalMode::PendingAsMax, false)
-        {
-            Ok(res) => Some(res.final_value),
-            Err(EvalError::InsufficientData { .. } | EvalError::ZeroDenominator { .. }) => None,
-            Err(e) => return Err(SimError::Eval(e)),
-        };
+        let best =
+            match evaluate_unchecked(validated, &inputs.grades, EvalMode::PendingAsMax, false) {
+                Ok(res) => Some(res.final_value),
+                Err(EvalError::InsufficientData { .. } | EvalError::ZeroDenominator { .. }) => None,
+                Err(e) => return Err(SimError::Eval(e)),
+            };
         let worst =
             match evaluate_unchecked(validated, &inputs.grades, EvalMode::PendingAsMin, false) {
                 Ok(res) => Some(res.final_value),
@@ -865,7 +854,9 @@ pub fn simulate(
         let span = scale.max - scale.min;
         let steps_dec = (span / scale.step).floor();
         let total_steps = usize::try_from(steps_dec.trunc().mantissa()).unwrap_or(usize::MAX);
-        let scan_count = total_steps.saturating_add(1).min(query.max_scan_points.max(1));
+        let scan_count = total_steps
+            .saturating_add(1)
+            .min(query.max_scan_points.max(1));
         let mut best: Option<Decimal> = None;
         let mut worst: Option<Decimal> = None;
         for idx in 0..scan_count {
@@ -949,10 +940,8 @@ fn compute_sensitivity(
         let mut env_max = base_env.clone();
         env_max.insert(target_id.clone(), GradeStatus::Hypothetical(scale.max));
 
-        let min_val =
-            evaluate_unchecked(validated, &env_min, EvalMode::Projected, false).ok();
-        let max_val =
-            evaluate_unchecked(validated, &env_max, EvalMode::Projected, false).ok();
+        let min_val = evaluate_unchecked(validated, &env_min, EvalMode::Projected, false).ok();
+        let max_val = evaluate_unchecked(validated, &env_max, EvalMode::Projected, false).ok();
         let max_swing = match (max_val, min_val) {
             (Some(hi), Some(lo)) => Some(hi.raw_value - lo.raw_value),
             _ => None,
@@ -1010,13 +999,8 @@ pub fn solve_multi_pending(
 
     match &query.strategy {
         MultiPendingStrategy::UniformMinimum => {
-            let status = solve_uniform_target(
-                validated,
-                inputs,
-                query.target,
-                true,
-                query.max_scan_points,
-            )?;
+            let status =
+                solve_uniform_target(validated, inputs, query.target, true, query.max_scan_points)?;
             let mut scenarios = Vec::new();
             if let FeasibilityStatus::Feasible { ref solution } = status {
                 let assignments = pending_vars
@@ -1056,7 +1040,9 @@ pub fn solve_multi_pending(
             if let FeasibilityStatus::Feasible { ref solution } = status {
                 let mut assignments = pinned.clone();
                 for id in &pending_vars {
-                    assignments.entry(id.clone()).or_insert(solution.required_score);
+                    assignments
+                        .entry(id.clone())
+                        .or_insert(solution.required_score);
                 }
                 scenarios.push(FeasibleScenario {
                     label: "Anchored Remaining".to_owned(),
@@ -1143,10 +1129,7 @@ pub fn solve_multi_pending(
             // and scan t in [0, (max - min) / min_r] with step `scale.step`.
             let mut ratios: BTreeMap<EvalId, Decimal> = BTreeMap::new();
             for id in &pending_vars {
-                let r = relative_weights
-                    .get(id)
-                    .copied()
-                    .unwrap_or(Decimal::ONE);
+                let r = relative_weights.get(id).copied().unwrap_or(Decimal::ONE);
                 if r <= Decimal::ZERO {
                     return Err(SimError::InvalidConfig(format!(
                         "relative weight for '{id}' must be > 0"
@@ -1154,11 +1137,7 @@ pub fn solve_multi_pending(
                 }
                 ratios.insert(id.clone(), r);
             }
-            let min_r = ratios
-                .values()
-                .copied()
-                .min()
-                .unwrap_or(Decimal::ONE);
+            let min_r = ratios.values().copied().min().unwrap_or(Decimal::ONE);
             let max_t = (scale.max - scale.min) / min_r;
             let steps_dec = (max_t / scale.step).ceil();
             let total_points = usize::try_from(steps_dec.trunc().mantissa())
@@ -1180,11 +1159,7 @@ pub fn solve_multi_pending(
                 }
                 if let Ok(res) = evaluate_unchecked(validated, &env, EvalMode::Projected, false) {
                     if satisfies_target(&res, query.target, true) {
-                        let max_assigned = assignments
-                            .values()
-                            .copied()
-                            .max()
-                            .unwrap_or(scale.min);
+                        let max_assigned = assignments.values().copied().max().unwrap_or(scale.min);
                         let scenario = FeasibleScenario {
                             label: "Proportional Effort".to_owned(),
                             optimization_criterion:
@@ -1253,11 +1228,12 @@ pub fn term_weighted_average(
             )
         {
             if c.credits > Decimal::ZERO {
-                excluded = excluded
-                    .checked_add(c.credits)
-                    .ok_or_else(|| EvalError::DecimalOverflow {
-                        node_id: dummy_node.clone(),
-                    })?;
+                excluded =
+                    excluded
+                        .checked_add(c.credits)
+                        .ok_or_else(|| EvalError::DecimalOverflow {
+                            node_id: dummy_node.clone(),
+                        })?;
             }
             continue;
         }
@@ -1293,11 +1269,12 @@ pub fn term_weighted_average(
                 .ok_or_else(|| EvalError::DecimalOverflow {
                     node_id: dummy_node.clone(),
                 })?;
-            proj_den = proj_den
-                .checked_add(c.credits)
-                .ok_or_else(|| EvalError::DecimalOverflow {
-                    node_id: dummy_node.clone(),
-                })?;
+            proj_den =
+                proj_den
+                    .checked_add(c.credits)
+                    .ok_or_else(|| EvalError::DecimalOverflow {
+                        node_id: dummy_node.clone(),
+                    })?;
         }
     }
 

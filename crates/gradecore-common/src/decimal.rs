@@ -6,7 +6,9 @@ use std::str::FromStr;
 /// Exact base-10 decimal wrapper that always serializes and deserializes as a JSON string.
 ///
 /// This prevents IEEE-754 floating-point precision loss across Tauri IPC and JSON storage.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default, Serialize, Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default, Serialize, Deserialize,
+)]
 #[serde(transparent)]
 pub struct DecimalStr(#[serde(with = "rust_decimal::serde::str")] pub Decimal);
 

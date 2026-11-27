@@ -261,7 +261,12 @@ impl StorageEngine {
             profile.rounding_policy.course_final_decimals,
         )?;
         let career = self.create_career(&uni.id, "Pregrado General".to_owned())?;
-        self.create_term(&career.id, "2026-1".to_owned(), "Ciclo 2026-1".to_owned(), true)
+        self.create_term(
+            &career.id,
+            "2026-1".to_owned(),
+            "Ciclo 2026-1".to_owned(),
+            true,
+        )
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -508,7 +513,15 @@ impl StorageEngine {
              JOIN universities u ON u.id = c.university_id
              WHERE t.id = ?1 AND t.deleted_at IS NULL",
             [academic_term_id],
-            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?, row.get(4)?)),
+            |row| {
+                Ok((
+                    row.get(0)?,
+                    row.get(1)?,
+                    row.get(2)?,
+                    row.get(3)?,
+                    row.get(4)?,
+                ))
+            },
         )?;
 
         let course_id = new_id();
@@ -868,9 +881,7 @@ impl StorageEngine {
                 },
             });
             let status = match ev.grade_status.as_str() {
-                "recorded" => ev
-                    .score
-                    .map_or(GradeStatus::Pending, GradeStatus::Recorded),
+                "recorded" => ev.score.map_or(GradeStatus::Pending, GradeStatus::Recorded),
                 "hypothetical" => ev
                     .score
                     .map_or(GradeStatus::Pending, GradeStatus::Hypothetical),
@@ -953,7 +964,8 @@ impl StorageEngine {
              DELETE FROM universities;",
         )?;
         tx.commit()?;
-        self.conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE); VACUUM;")?;
+        self.conn
+            .execute_batch("PRAGMA wal_checkpoint(TRUNCATE); VACUUM;")?;
 
         if let Some(root) = &self.app_data_dir {
             let syllabi_dir = root.join("syllabi");
@@ -1025,12 +1037,24 @@ mod tests {
                 .expect("create course");
 
             course_id = course.course.id.clone();
-            db.set_evaluation_grade(&course.evaluations[0].id, "recorded", Some(Decimal::from(12)))
-                .expect("grade 1");
-            db.set_evaluation_grade(&course.evaluations[1].id, "recorded", Some(Decimal::from(12)))
-                .expect("grade 2");
-            db.set_evaluation_grade(&course.evaluations[2].id, "recorded", Some(Decimal::from(12)))
-                .expect("grade 3");
+            db.set_evaluation_grade(
+                &course.evaluations[0].id,
+                "recorded",
+                Some(Decimal::from(12)),
+            )
+            .expect("grade 1");
+            db.set_evaluation_grade(
+                &course.evaluations[1].id,
+                "recorded",
+                Some(Decimal::from(12)),
+            )
+            .expect("grade 2");
+            db.set_evaluation_grade(
+                &course.evaluations[2].id,
+                "recorded",
+                Some(Decimal::from(12)),
+            )
+            .expect("grade 3");
         }
 
         // Re-open database (simulates closing and reopening the app)
@@ -1044,7 +1068,10 @@ mod tests {
         let sim = simulate(&validated, &inputs, &SimulationQuery::default()).expect("sim");
         match sim.min_grade_to_pass {
             FeasibilityStatus::Feasible { solution } => {
-                assert_eq!(solution.required_score, Decimal::from_str("6.00").expect("dec"));
+                assert_eq!(
+                    solution.required_score,
+                    Decimal::from_str("6.00").expect("dec")
+                );
             }
             other => panic!("expected Feasible(6.00), got {other:?}"),
         }

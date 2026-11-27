@@ -203,19 +203,16 @@ mod tests {
         assert_eq!(p.grading_scale.min, Decimal::ZERO);
         assert_eq!(p.grading_scale.max, Decimal::from(20));
         assert_eq!(p.grading_scale.passing_grade, Decimal::from(11));
-        assert_eq!(p.grading_scale.verification_status, VerificationStatus::Verified);
+        assert_eq!(
+            p.grading_scale.verification_status,
+            VerificationStatus::Verified
+        );
         assert_eq!(
             p.rounding_policy.intermediate_verification_status,
             VerificationStatus::Unverified
         );
-        assert_eq!(
-            p.academic_standing.attendance_limit_levels_1_to_5_pct,
-            25
-        );
-        assert_eq!(
-            p.academic_standing.attendance_limit_level_6_plus_pct,
-            35
-        );
+        assert_eq!(p.academic_standing.attendance_limit_levels_1_to_5_pct, 25);
+        assert_eq!(p.academic_standing.attendance_limit_level_6_plus_pct, 35);
         assert!(!p.academic_standing.ordinary_course_withdrawal_allowed);
 
         let rounding = p.to_final_rounding();

@@ -236,7 +236,9 @@ fn extract_from_manual_formula(formula: &str) -> Result<SyllabusDraft, SyllabusE
     let weights = extract_linear_weights_from_ast(&ast);
     let mut evaluations = Vec::new();
     for sym in symbols {
-        let weight_pct = weights.get(&sym).map(|w| (*w * Decimal::from(100)).round_dp(2));
+        let weight_pct = weights
+            .get(&sym)
+            .map(|w| (*w * Decimal::from(100)).round_dp(2));
         evaluations.push(ExtractedEvaluation {
             code: sym.clone(),
             label: sym,
@@ -308,9 +310,10 @@ fn extract_from_pages(pages: &[RawPage], kind: SourceKind) -> SyllabusDraft {
                 }
             }
             if academic_term.is_none() {
-                if let Some(val) =
-                    extract_labeled_value(line, &["PERÍODO ACADÉMICO", "PERIODO ACADEMICO", "CICLO"])
-                {
+                if let Some(val) = extract_labeled_value(
+                    line,
+                    &["PERÍODO ACADÉMICO", "PERIODO ACADEMICO", "CICLO"],
+                ) {
                     academic_term = Some(val);
                 }
             }
@@ -475,10 +478,7 @@ fn looks_like_formula(line: &str) -> bool {
 }
 
 fn normalize_formula_line(line: &str) -> String {
-    let s = line
-        .replace('×', "*")
-        .replace('·', "*")
-        .replace(',', ".");
+    let s = line.replace('×', "*").replace('·', "*").replace(',', ".");
     let rhs = if let Some((_, r)) = s.split_once('=') {
         format!("PF = {}", r.trim())
     } else {

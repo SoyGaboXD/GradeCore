@@ -1,6 +1,4 @@
-use crate::ast::{
-    BinaryOpKind, DropAggregation, DropDirection, FormulaNode, WeightedItem,
-};
+use crate::ast::{BinaryOpKind, DropAggregation, DropDirection, FormulaNode, WeightedItem};
 use crate::error::ParseError;
 use crate::model::{RoundingMode, RoundingPolicy};
 use crate::validate::{MAX_AST_DEPTH, MAX_AST_NODES, MAX_FORMULA_LEN};
@@ -103,17 +101,18 @@ fn tokenize(input: &str) -> Result<Vec<Token>, ParseError> {
                     }
                 }
                 let literal = &input[start..i];
-                let mut val = Decimal::from_str(literal).map_err(|_| ParseError::InvalidNumber {
-                    literal: literal.to_owned(),
-                    pos: start,
-                })?;
+                let mut val =
+                    Decimal::from_str(literal).map_err(|_| ParseError::InvalidNumber {
+                        literal: literal.to_owned(),
+                        pos: start,
+                    })?;
                 if i < bytes.len() && bytes[i] == b'%' {
-                    val = val
-                        .checked_div(Decimal::from(100))
-                        .ok_or_else(|| ParseError::InvalidNumber {
+                    val = val.checked_div(Decimal::from(100)).ok_or_else(|| {
+                        ParseError::InvalidNumber {
                             literal: format!("{literal}%"),
                             pos: start,
-                        })?;
+                        }
+                    })?;
                     i += 1;
                 }
                 tokens.push(Token {

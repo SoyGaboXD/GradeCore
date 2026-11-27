@@ -450,8 +450,14 @@ fn multiple_pending_scenarios_impossible_targets_and_min_score_gate() {
     )
     .expect("multi");
     assert_eq!(uniform.scenarios.len(), 1);
-    assert_eq!(uniform.scenarios[0].assignments[&EvalId::from("EP")], dec("11.00"));
-    assert_eq!(uniform.scenarios[0].assignments[&EvalId::from("EF")], dec("11.00"));
+    assert_eq!(
+        uniform.scenarios[0].assignments[&EvalId::from("EP")],
+        dec("11.00")
+    );
+    assert_eq!(
+        uniform.scenarios[0].assignments[&EvalId::from("EF")],
+        dec("11.00")
+    );
 
     // Corner bounds
     let corners = solve_multi_pending(

@@ -2,8 +2,8 @@
 
 use gradecore_common::{EvalId, GradeStatus};
 use gradecore_engine::{
-    simulate, term_weighted_average, CourseSummary, RoundingMode, RoundingPolicy,
-    SimulationQuery, SimulationReport, TermCourseStatus, TermWeightedAverage,
+    simulate, term_weighted_average, CourseSummary, RoundingMode, RoundingPolicy, SimulationQuery,
+    SimulationReport, TermCourseStatus, TermWeightedAverage,
 };
 use gradecore_storage::{
     CareerRecord, CourseWithEvaluations, EvaluationInput, StorageEngine, TermRecord,
@@ -81,7 +81,9 @@ fn build_dashboard(course: CourseWithEvaluations) -> Result<CourseDashboard, Str
 #[tauri::command]
 fn bootstrap_state(state: State<'_, AppState>) -> Result<BootstrapPayload, String> {
     let mut db = state.db.lock().map_err(|e| e.to_string())?;
-    let active_term = db.seed_default_ulima_if_empty().map_err(|e| e.to_string())?;
+    let active_term = db
+        .seed_default_ulima_if_empty()
+        .map_err(|e| e.to_string())?;
     let universities = db.list_universities().map_err(|e| e.to_string())?;
     let mut careers = Vec::new();
     for u in &universities {
@@ -215,10 +217,7 @@ fn delete_course(state: State<'_, AppState>, course_id: String) -> Result<(), St
 }
 
 #[tauri::command]
-fn set_evaluation_grade(
-    state: State<'_, AppState>,
-    req: SetGradeRequest,
-) -> Result<(), String> {
+fn set_evaluation_grade(state: State<'_, AppState>, req: SetGradeRequest) -> Result<(), String> {
     let score = match req.score {
         Some(ref s) if !s.trim().is_empty() => Some(parse_dec_str(s)?),
         _ => None,

@@ -1,6 +1,6 @@
 use crate::ast::{
-    BinaryOpKind, CmpOp, Condition, DropAggregation, DropDirection, FormulaNode,
-    GateFailureAction, SubstitutePolicy,
+    BinaryOpKind, CmpOp, Condition, DropAggregation, DropDirection, FormulaNode, GateFailureAction,
+    SubstitutePolicy,
 };
 use crate::error::EvalError;
 use crate::model::{EvalInputs, RoundingPolicy, RoundingScope};
@@ -175,10 +175,7 @@ impl<'a> Evaluator<'a> {
     ) -> Result<NodeEvalOut, EvalError> {
         match node {
             FormulaNode::EvalRef { id, eval_id } => {
-                let status = env
-                    .get(eval_id)
-                    .cloned()
-                    .unwrap_or(GradeStatus::Pending);
+                let status = env.get(eval_id).cloned().unwrap_or(GradeStatus::Pending);
                 let (val, note) = self.resolve_leaf(&status);
                 let trace = if self.with_trace {
                     val.map(|v| TraceNode {
@@ -203,10 +200,7 @@ impl<'a> Evaluator<'a> {
                 Ok(NodeEvalOut { value: val, trace })
             }
             FormulaNode::OptionalEval { id, eval_id, .. } => {
-                let status = env
-                    .get(eval_id)
-                    .cloned()
-                    .unwrap_or(GradeStatus::Pending);
+                let status = env.get(eval_id).cloned().unwrap_or(GradeStatus::Pending);
                 // Optional evaluations are never penalized when Pending or Annulled
                 let (val, note) = match status {
                     GradeStatus::Recorded(v) => (Some(v), "Optional(Recorded)"),
@@ -568,8 +562,7 @@ impl<'a> Evaluator<'a> {
                     if let Some(sv) = sub_val {
                         let chosen_target: Option<(EvalId, Option<Decimal>)> = match policy {
                             SubstitutePolicy::ReplaceSpecific(t) => {
-                                let t_status =
-                                    env.get(t).cloned().unwrap_or(GradeStatus::Pending);
+                                let t_status = env.get(t).cloned().unwrap_or(GradeStatus::Pending);
                                 let (tv, _) = self.resolve_leaf(&t_status);
                                 Some((t.clone(), tv))
                             }
@@ -713,7 +706,12 @@ impl<'a> Evaluator<'a> {
                     trace,
                 })
             }
-            FormulaNode::Clamp { id, child, min, max } => {
+            FormulaNode::Clamp {
+                id,
+                child,
+                min,
+                max,
+            } => {
                 let out = self.eval_node(child, env)?;
                 let Some(raw) = out.value else {
                     return Ok(NodeEvalOut {
@@ -982,10 +980,7 @@ impl<'a> Evaluator<'a> {
                 eval_id,
                 status_kind,
             } => {
-                let st = env
-                    .get(eval_id)
-                    .cloned()
-                    .unwrap_or(GradeStatus::Pending);
+                let st = env.get(eval_id).cloned().unwrap_or(GradeStatus::Pending);
                 Ok(st.kind() == *status_kind)
             }
             Condition::And(list) => {
